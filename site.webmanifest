@@ -1,0 +1,16 @@
+{
+  "name": "AgroNexo | Consultoría Financiera Agropecuaria",
+  "short_name": "AgroNexo",
+  "description": "Soluciones financieras, capital de trabajo e inversiones estratégicas para empresas del agro en Argentina.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F4F7F4",
+  "theme_color": "#2D5A27",
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

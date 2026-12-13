@@ -1,0 +1,68 @@
+# ==============================================================================
+# AGRONEXO.COM.AR - HARDENING INTEGRAL PARA APACHE / LITESPEED / CPANEL
+# ==============================================================================
+
+# 1. Evitar listado de directorios y ocultar versión del servidor
+Options -Indexes -MultiViews
+ServerSignature Off
+ErrorDocument 404 /404.html
+ErrorDocument 403 /404.html
+
+# 2. Bloquear métodos HTTP innecesarios en web estática (solo GET, HEAD, POST para futuro form)
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  RewriteCond %{REQUEST_METHOD} !^(GET|HEAD|POST)$ [NC]
+  RewriteRule .* - [F,L]
+
+  # Forzar HTTPS (301 Permanente)
+  RewriteCond %{HTTPS} !=on
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+</IfModule>
+
+# 3. Bloquear acceso a Source Maps (.map), archivos ocultos, backups y scripts internos
+<FilesMatch "(^\.|\.map$|\.env$|\.git|\.bak$|\.sql$|\.log$|\.ini$|\.sh$|\.py$|\.md$|\.config$)">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>
+
+# Permitir explícitamente /.well-known/ (necesario para AutoSSL / Let's Encrypt y security.txt)
+<IfModule mod_rewrite.c>
+  RewriteRule ^\.well-known/ - [L]
+</IfModule>
+
+# 4. Cabeceras de Seguridad HTTP (OWASP Best Practices)
+<IfModule mod_headers.c>
+  Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests;"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "DENY"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()"
+  Header always set Cross-Origin-Opener-Policy "same-origin"
+  Header always set Cross-Origin-Resource-Policy "same-origin"
+  Header unset X-Powered-By
+  Header unset Server
+</IfModule>
+
+# 5. Compresión GZIP / Deflate para carga ultrarrápida en redes móviles rurales
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/plain text/css application/javascript application/json image/svg+xml application/manifest+json
+</IfModule>
+
+# 6. Caché de navegador optimizada
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType text/html "access plus 0 seconds"
+  ExpiresByType text/css "access plus 1 month"
+  ExpiresByType application/javascript "access plus 1 month"
+  ExpiresByType image/jpeg "access plus 6 months"
+  ExpiresByType image/png "access plus 6 months"
+  ExpiresByType image/svg+xml "access plus 6 months"
+  ExpiresByType application/manifest+json "access plus 1 week"
+</IfModule>
