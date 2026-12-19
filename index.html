@@ -382,7 +382,8 @@
             </li>
             <li class="contact-list__item">
               <strong>Correo Institucional</strong>
-              <a href="mailto:contacto@agronexo.com.ar">contacto@agronexo.com.ar</a>
+              <!--todo cambiar el mail-->
+              <a href="mailto:marcolanese+agronexo@gmail.com">contacto@agronexo.com.ar</a>
             </li>
             <li class="contact-list__item">
               <strong>Sede y Cobertura</strong>
@@ -392,16 +393,16 @@
         </div>
 
         <form id="contact-form" class="contact-form reveal" novalidate autocomplete="on">
-          <!-- Campo Honeypot Anti-Spam -->
+          <!-- Campo Honeypot Anti-Spam 
           <div class="hp-field" aria-hidden="true">
             <label for="website_url">No completar este campo</label>
             <input type="text" id="website_url" name="website_url" tabindex="-1" autocomplete="off">
-          </div>
+          </div>-->
 
           <div class="form-grid">
             <div class="form-group">
               <label class="form-label" for="nombre">Nombre y Apellido *</label>
-              <input class="form-control" type="text" id="nombre" name="nombre" required maxlength="80" placeholder="Ej. Martín Gómez">
+              <input class="form-control" type="text" id="nombre" name="nombre" required maxlength="100" placeholder="Ej. Martín Gómez">
             </div>
 
             <div class="form-group">
@@ -411,12 +412,12 @@
 
             <div class="form-group">
               <label class="form-label" for="email">Correo Electrónico *</label>
-              <input class="form-control" type="email" id="email" name="email" required maxlength="120" placeholder="nombre@empresa.com.ar">
+              <input class="form-control" type="email" id="email" name="email" required maxlength="100" placeholder="nombre@empresa.com.ar">
             </div>
 
             <div class="form-group">
               <label class="form-label" for="telefono">Teléfono / WhatsApp</label>
-              <input class="form-control" type="tel" id="telefono" name="telefono" maxlength="25" placeholder="+54 9 ...">
+              <input class="form-control" type="tel" id="telefono" name="telefono" maxlength="100" placeholder="+54 9 ...">
             </div>
 
             <div class="form-group form-group--full">
@@ -431,11 +432,46 @@
 
             <div class="form-group form-group--full">
               <label class="form-label" for="mensaje">Consulta *</label>
-              <textarea class="form-control" id="mensaje" name="mensaje" rows="4" required maxlength="1000" placeholder="Cuéntenos brevemente sobre su actividad y necesidad de financiamiento o inversión..."></textarea>
+              <textarea class="form-control" id="mensaje" name="mensaje" rows="4" required maxlength="1200" placeholder="Cuéntenos brevemente sobre su actividad y necesidad de financiamiento o inversión..."></textarea>
             </div>
           </div>
 
-          <button type="submit" class="btn btn--accent">Enviar Consulta Confidencial</button>
+          <!-- [SEGURIDAD 1] Honeypot accesible: oculto vía clase CSS BEM (sin style inline por CSP) -->
+          <div class="form-hp" aria-hidden="true">
+            <label for="company_website">Sitio web corporativo (dejar vacío)</label>
+            <input
+              type="text"
+              id="company_website"
+              name="company_website"
+              tabindex="-1"
+              autocomplete="off"
+            >
+          </div>
+
+          <!-- [SEGURIDAD 3] Token dinámico de telemetría humana -->
+          <input type="hidden" id="form_guard_token" name="form_guard_token" value="">
+
+          <!-- [SEGURIDAD 4] Desafío matemático ligero Zero-Dependencies -->
+          <div class="form-group form-challenge">
+            <label class="form-label" for="human_check">
+              Verificación anti-spam: ¿Cuánto es <span id="challenge-question" class="form-challenge__math">...</span>? <span aria-hidden="true">*</span>
+            </label>
+            <input
+              type="text"
+              id="human_check"
+              name="human_check"
+              class="form-control form-challenge__input"
+              inputmode="numeric"
+              pattern="[0-9]{1,2}"
+              maxlength="2"
+              autocomplete="off"
+              required
+              aria-describedby="challenge-help"
+            >
+            <small id="challenge-help" class="form-hint">Confirmación rápida para evitar consultas automatizadas.</small>
+          </div>
+
+          <button type="submit" class="btn btn--accent">Enviar Consulta</button>
           <div id="form-status" class="form-status" role="status" aria-live="polite"></div>
         </form>
       </div>
